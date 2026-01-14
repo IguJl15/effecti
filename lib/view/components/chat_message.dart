@@ -49,7 +49,7 @@ class ChatMessage extends StatelessWidget {
     final colorScheme = context.colorScheme;
     return switch (message.type) {
       MessageType.user => colorScheme.surfaceVariant,
-      MessageType.aiAssistant => colorScheme.primaryContainer,
+      MessageType.aiAssistant => colorScheme.secondaryContainer,
       MessageType.error => colorScheme.errorContainer,
       MessageType.loading => colorScheme.surfaceVariant,
     };
