@@ -1,3 +1,34 @@
+# Teste técnico - Assistente de IA para editais
+
+## Ambiente de desenvolvimento
+
+### Preparando o projeto
+
+1. **Clone o repositório**
+2. **Navegue para o diretório do repositório**
+
+    ```shell
+    git clone https://github.com/IguJl15/effecti.git
+    cd effecti
+    ```
+
+3. Instale as dependências do projeto
+
+    ```shell
+    flutter pub install
+    ```
+
+4. Configure a chave de API do Gemini
+    - Crie e copie a sua chave em 
+    - Insira a chave copiada como valor de `geminiApiKey` em [lib/env.dart](lib/env.dart)
+
+### Rodando o projeto
+
+```shell
+flutter run
+```
+
+---
 
 ### Contexto da aplicação
 
@@ -41,71 +72,71 @@ A aplicação deve conter **apenas uma tela** , com os seguintes elementos:
 
 #### Componentes obrigatórios
 
-```
-● Área exibindo o Resumo do Edital (texto fornecido durante o teste)
-● Campo de texto para o usuário digitar perguntas
-● Botão “Perguntar”
-● Área para exibir a resposta da IA
-● Estados visuais de:
-○ Carregamento (loading)
-○ Erro
-```
+- Área exibindo o Resumo do Edital (texto fornecido durante o teste)
+- Campo de texto para o usuário digitar perguntas
+- Botão “Perguntar”
+- Área para exibir a resposta da IA
+- Estados visuais de:
+    - Carregamento (loading)
+    - Erro
+
 ### Tecnologias esperadas
 
 
-```
-● Flutter
-● Dart
-● Consumo de API REST
-● Integração com OpenAI ou Gemini
-● JSON
-● Organização básica de código
-```
+- Flutter
+- Dart
+- Consumo de API REST
+- Integração com OpenAI ou Gemini
+- JSON
+- Organização básica de código
+
 ## Fluxo esperado
 
 1. O usuário visualiza o resumo do edital
 2. Digita uma dúvida relacionada ao texto
 3. Ao clicar em **Perguntar** , a aplicação:
-    ○ Envia o texto do edital + pergunta para a API de IA
-    ○ Exibe um loading enquanto aguarda resposta
+    - Envia o texto do edital + pergunta para a API de IA
+    - Exibe um loading enquanto aguarda resposta
 4. A resposta da IA é exibida na tela
 
 # Exemplo de payload (referência)
 
 ## Requisição
 
-##### {
-
 ```
-"question": "Qual o prazo de entrega?",
-"edital": "Texto completo do edital..."
+{
+  "question": "Qual o prazo de entrega?",
+  "edital": "Texto completo do edital..."
 }
 ```
 ## Resposta
 
-##### {
-
 ```
-"answer": "O prazo de entrega estabelecido no edital é de 30 dias."
+{
+  "answer": "O prazo de entrega estabelecido no edital é de 30 dias."
 }
 ```
+
 # Discussão técnica (parte do teste)
 
 
 Durante o live coding, você poderá ser questionado sobre:
-● Como evitar que a IA responda fora do conteúdo do edital
-● Como evoluir a solução usando **RAG, embeddings ou busca semântica**
-● Onde um **banco vetorial** poderia ser utilizado
-● Que métricas poderiam ser acompanhadas (ex: Grafana)
-● Como identificar perguntas sem resposta no edital
+- Como evitar que a IA responda fora do conteúdo do edital
+- Como evoluir a solução usando **RAG, embeddings ou busca semântica**
+- Onde um **banco vetorial** poderia ser utilizado
+- Que métricas poderiam ser acompanhadas (ex: Grafana)
+- Como identificar perguntas sem resposta no edital
+
 Não é necessário implementar essas evoluções, apenas explicar.
 
 # Refinamento rápido
 
 Ao final, poderá ser solicitado que você implemente **uma pequena melhoria** , como:
-● Validação de campo vazio
-● Desabilitar botão enquanto carrega
-● Limite de caracteres
-● Melhor feedback ao usuário
-● Organização ou extração de código.
+
+- Validação de campo vazio
+- Desabilitar botão enquanto carrega
+- Limite de caracteres
+- Melhor feedback ao usuário
+- Organização ou extração de código.
+
 Boa Sorte 🍀
