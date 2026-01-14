@@ -86,9 +86,7 @@ class ChatCubit extends Cubit<ChatState> {
         timestamp: DateTime.now(),
       );
 
-      emit(
-        state.copyWith(isLoading: false, messages: [...state.messagesList, userMessage, aiMessage]),
-      );
+      emit(state.copyWith(isLoading: false, messages: [...state.messagesList, aiMessage]));
     } catch (e) {
       // Em caso de erro, adiciona mensagem de erro
       final errorMessage = Message(
@@ -98,12 +96,7 @@ class ChatCubit extends Cubit<ChatState> {
         timestamp: DateTime.now(),
       );
 
-      emit(
-        state.copyWith(
-          isLoading: false,
-          messages: [...state.messagesList, userMessage, errorMessage],
-        ),
-      );
+      emit(state.copyWith(isLoading: false, messages: [...state.messagesList, errorMessage]));
     }
   }
 }
