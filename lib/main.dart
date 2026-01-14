@@ -1,6 +1,8 @@
+import 'package:effecti/data/chat_cubit.dart';
 import 'package:effecti/env.dart';
 import 'package:effecti/view/chat.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_gemini/flutter_gemini.dart';
 
 void main() {
@@ -17,8 +19,8 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Flutter Demo',
-      theme: ThemeData(colorScheme: ColorScheme.light()),
-      home: const Chat(),
+      theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: Color(0xffaaebf2))),
+      home: BlocProvider(create: (context) => ChatCubit(), child: const Chat()),
     );
   }
 }
