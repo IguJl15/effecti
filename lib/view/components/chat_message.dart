@@ -11,7 +11,7 @@ class ChatMessage extends StatelessWidget {
   static const double avatarSize = 18;
 
   static const Radius messageBoxBorderRadius = Radius.circular(16);
-  static const Radius messageBoxSharpCornerRadius = Radius.circular(2);
+  static const Radius messageBoxSharpCornerRadius = Radius.circular(0);
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +32,11 @@ class ChatMessage extends StatelessWidget {
         : CircleAvatar(
             radius: avatarRadius,
             backgroundColor: colorScheme.primaryContainer,
-            child: Icon(Icons.smart_toy, size: avatarSize, color: colorScheme.onPrimaryContainer),
+            child: Icon(
+              Icons.smart_toy_outlined,
+              size: avatarSize,
+              color: colorScheme.onPrimaryContainer,
+            ),
           );
 
     final messageBox = Flexible(
@@ -73,25 +77,31 @@ class ChatMessage extends StatelessWidget {
   }
 
   Widget _buildContent(BuildContext context, TextTheme textTheme, Color textColor) {
-    final messageWidget = Text(
-      message.content,
-      style: textTheme.bodyLarge?.copyWith(color: textColor, height: 1.4),
-    );
-
-    if (message.type == MessageType.loading) {
-      return Row(
+    return RichText(
+      text: TextSpan(
         children: [
-          CircularProgressIndicator(
-            strokeWidth: 2,
-            valueColor: AlwaysStoppedAnimation<Color>(textColor),
+          if (message.type == MessageType.loading) ...[
+            WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: Container(
+                width: 22,
+                height: 22,
+                padding: const EdgeInsets.all(2),
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation<Color>(textColor),
+                ),
+              ),
+            ),
+            const WidgetSpan(alignment: PlaceholderAlignment.middle, child: SizedBox(width: 8)),
+          ],
+          TextSpan(
+            text: message.content,
+            style: textTheme.bodyLarge?.copyWith(color: textColor, height: 1.4),
           ),
-          const SizedBox(width: 12),
-          messageWidget,
         ],
-      );
-    }
-
-    return messageWidget;
+      ),
+    );
   }
 
   /// Retorna as cores do fundo e do texto da mensagem
