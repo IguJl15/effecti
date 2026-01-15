@@ -1,3 +1,4 @@
+import 'package:effecti/env.dart';
 import 'package:effecti/models/message.dart';
 import 'package:effecti/utils/context.dart';
 import 'package:flutter/material.dart';
@@ -6,52 +7,102 @@ class ChatMessage extends StatelessWidget {
   const ChatMessage({super.key, required this.message});
   final Message message;
 
+  static const double avatarRadius = 16;
+  static const double avatarSize = 18;
+
+  static const Radius messageBoxBorderRadius = Radius.circular(16);
+  static const Radius messageBoxSharpCornerRadius = Radius.circular(2);
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
+    final isUser = message.type == MessageType.user;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-      child: Align(
-        alignment: _getAlignment(),
-        child: Container(
-          constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
-          padding: const EdgeInsets.all(12.0),
-          decoration: BoxDecoration(
-            color: _getBackgroundColor(context),
-            borderRadius: BorderRadius.circular(12.0),
-            border: Border.all(color: colorScheme.outline, width: 1.0),
-          ),
-          child: Text(
-            message.content,
-            style: textTheme.bodyMedium?.copyWith(
-              fontFamily: 'monospace',
-              color: colorScheme.onSurface,
+    final (backgroundColor, textColor) = _getMessageColors(context);
+
+    final alignment = isUser ? MainAxisAlignment.end : MainAxisAlignment.start;
+    final icon = isUser
+        ? CircleAvatar(
+            radius: avatarRadius,
+            backgroundColor: colorScheme.primary,
+            child: Icon(Icons.person, size: avatarSize, color: colorScheme.onPrimary),
+          )
+        : CircleAvatar(
+            radius: avatarRadius,
+            backgroundColor: colorScheme.primaryContainer,
+            child: Icon(Icons.smart_toy, size: avatarSize, color: colorScheme.onPrimaryContainer),
+          );
+
+    final messageBox = Flexible(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
+        child: Card(
+          elevation: 0,
+          color: backgroundColor,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.only(
+              bottomLeft: messageBoxBorderRadius,
+              bottomRight: messageBoxBorderRadius,
+              topLeft: isUser ? messageBoxBorderRadius : messageBoxSharpCornerRadius,
+              topRight: isUser ? messageBoxSharpCornerRadius : messageBoxBorderRadius,
             ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+            child: _buildContent(context, textTheme, textColor),
           ),
         ),
       ),
     );
+
+    final children = [
+      if (Env.showChatAvatars) ...[icon, const SizedBox(width: 8)],
+      messageBox,
+    ];
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+      child: Row(
+        mainAxisAlignment: alignment,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: isUser ? children.reversed.toList() : children,
+      ),
+    );
   }
 
-  Alignment _getAlignment() {
-    return switch (message.type) {
-      MessageType.user => Alignment.centerRight,
-      MessageType.aiAssistant => Alignment.centerLeft,
-      MessageType.error => Alignment.centerLeft,
-      MessageType.loading => Alignment.centerLeft,
-    };
+  Widget _buildContent(BuildContext context, TextTheme textTheme, Color textColor) {
+    final messageWidget = Text(
+      message.content,
+      style: textTheme.bodyLarge?.copyWith(color: textColor, height: 1.4),
+    );
+
+    if (message.type == MessageType.loading) {
+      return Row(
+        children: [
+          CircularProgressIndicator(
+            strokeWidth: 2,
+            valueColor: AlwaysStoppedAnimation<Color>(textColor),
+          ),
+          const SizedBox(width: 12),
+          messageWidget,
+        ],
+      );
+    }
+
+    return messageWidget;
   }
 
-  Color _getBackgroundColor(BuildContext context) {
+  /// Retorna as cores do fundo e do texto da mensagem
+  /// (backgroundColor, textColor)
+  (Color, Color) _getMessageColors(BuildContext context) {
     final colorScheme = context.colorScheme;
     return switch (message.type) {
-      MessageType.user => colorScheme.surfaceVariant,
-      MessageType.aiAssistant => colorScheme.secondaryContainer,
-      MessageType.error => colorScheme.errorContainer,
-      MessageType.loading => colorScheme.surfaceVariant,
+      MessageType.user => (colorScheme.primaryContainer, colorScheme.onSurface),
+      MessageType.aiAssistant => (colorScheme.surfaceContainerHigh, colorScheme.onSurface),
+      MessageType.error => (colorScheme.errorContainer, colorScheme.onErrorContainer),
+      MessageType.loading => (colorScheme.surfaceContainerHigh, colorScheme.onSurfaceVariant),
     };
   }
 }
