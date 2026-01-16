@@ -74,6 +74,7 @@ class InputArea extends StatelessWidget {
                     },
               style: FilledButton.styleFrom(
                 padding: EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+                minimumSize: Size(0, 48),
               ),
               child: Row(
                 children: [

@@ -97,7 +97,7 @@ class ChatMessage extends StatelessWidget {
           ],
           TextSpan(
             text: message.content,
-            style: textTheme.bodyLarge?.copyWith(color: textColor, height: 1.4),
+            style: textTheme.bodyLarge?.copyWith(color: textColor),
           ),
         ],
       ),
