@@ -32,7 +32,7 @@ class InputArea extends StatelessWidget {
         left: 16.0,
         right: 16.0,
         top: 8.0,
-        bottom: MediaQuery.of(context).padding.bottom + 8.0,
+        bottom: MediaQuery.of(context).viewInsets.bottom + 8.0,
       ),
       child: SafeArea(
         top: false,
@@ -43,18 +43,20 @@ class InputArea extends StatelessWidget {
             Expanded(
               child: TextField(
                 controller: textController,
-                enabled: !isLoading,
-                maxLines: null,
+                minLines: 1,
+                maxLines: 10,
                 textCapitalization: TextCapitalization.sentences,
                 decoration: InputDecoration(
                   hintText: 'Digite sua pergunta...',
+                  hintMaxLines: 1,
                   filled: true,
                   fillColor: colorScheme.surfaceContainerHighest,
+                  visualDensity: VisualDensity.standard,
+                  isDense: true,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(24),
                     borderSide: BorderSide.none,
                   ),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
                 ),
                 onSubmitted: isLoading
                     ? null
@@ -64,30 +66,88 @@ class InputArea extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8.0),
-            FilledButton.icon(
+            FilledButton(
               onPressed: isLoading
                   ? null
                   : () {
                       onSubmitted(textController.text);
                     },
               style: FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 16),
+                padding: EdgeInsets.symmetric(vertical: 10, horizontal: 16),
               ),
-              iconAlignment: IconAlignment.end,
-              label: Text("Perguntar"),
-              icon: isLoading
-                  ? SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation(colorScheme.outline),
-                      ),
-                    )
-                  : const Icon(Icons.send),
+              child: Row(
+                children: [
+                  AnimatedAskText(textController: textController),
+                  Padding(
+                    padding: EdgeInsetsGeometry.symmetric(vertical: 5),
+                    child: Icon(Icons.send),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class LoadingIndicator extends StatelessWidget {
+  const LoadingIndicator({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return SizedBox(
+      width: 20,
+      height: 20,
+      child: CircularProgressIndicator(
+        strokeWidth: 2,
+        valueColor: AlwaysStoppedAnimation(colorScheme.outline),
+      ),
+    );
+  }
+}
+
+class AnimatedAskText extends StatelessWidget {
+  const AnimatedAskText({super.key, required this.textController});
+
+  final TextEditingController textController;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(),
+      child: ValueListenableBuilder(
+        valueListenable: textController,
+        builder: (context, value, child) {
+          final hasText = textController.text.isNotEmpty;
+          return AnimatedSwitcher(
+            duration: Durations.short3,
+            reverseDuration: Durations.short3,
+            switchInCurve: Curves.easeOut,
+            switchOutCurve: Curves.easeIn,
+            transitionBuilder: (Widget child, Animation<double> animation) {
+              return SizeTransition(
+                sizeFactor: animation,
+                axis: Axis.horizontal,
+                axisAlignment: -1.0,
+                child: FadeTransition(opacity: animation, child: child),
+              );
+            },
+            // Swapping widgets based on state
+            child: hasText
+                ? const SizedBox.shrink(key: ValueKey('empty'))
+                : const Row(
+                    key: ValueKey('text'),
+                    children: [
+                      Text("Perguntar", style: TextStyle(height: 2)),
+                      SizedBox(width: 8),
+                    ],
+                  ),
+          );
+        },
       ),
     );
   }
